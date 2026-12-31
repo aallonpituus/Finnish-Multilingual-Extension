@@ -75,20 +75,22 @@ Here is the full list of every glyph and feature the custom extension adds:
 | AltGr       | B        | β      |
 | AltGr+Shift | B        | ₿      |
 
-It also adds three new functionalities which allow you to create mathematical notations with just your keyboard:
-1. `AltGr + Shift + K` -> Subscript mode
-   Turns any digits into superscript (e.g., ¹²) until you press any non-digit key on the keyboard.
-2. `AltGr + Shift + §` -> Superscript mode
-   Turns any digits into subscript (e.g., ₅₇) until you press any non-digit key on the keyboard
+It also adds three new functionalities which allow you to write mathematical notation with just your keyboard:
+1. `AltGr + Shift + K` -> Superscript mode
+   * Turns any digits into superscript (e.g., ¹² or ˣʸ⁺ᶻ) until you press any non-superscriptable key on the keyboard.
+   * The following keys are supported as part of superscripts: 0-9 + - = ( ), a-z, A-Z except S X Y Z and also β γ δ θ φ χ ð ə ŋ ʒ œ Æ
+2. `AltGr + Shift + §` -> Subscript mode
+   * Turns any digits into subscript (e.g., ₅₇ or ₐₓ) until you press any non-subscriptable key on the keyboard
+   * The following keys are supported as part of subscripts: 0-9 + - = ( ), a e h i j k l m n o p r s t u v x and also ə β γ ρ φ χ
 3. `AltGr + Shift + <` -> Fraction function
-   * Functions via two input modes. After the first of the bind, you shall press any digits (as many as you like) to input the numerator.
+   * Functions via two input modes. After pressing the hotkey, you shall press any superscriptable keys (as many as you like) to input the numerator (first mode).
    * After you're done, you shall press any variant of the < key again (<, >, |, `AltGr + Shift + <`).
-   * This begins the second mode to where you can press as many digits as you wish to input the denominator.
-   * After the second mode, the fraction function will stop after any non-digit key is pressed. 
-   * Also, as an edge case, if the user presses any non-number key during the first input mode (numerator), it cancels the fraction generation.
+   * This begins the second mode to where you can input as many subscriptable characters as you wish as the denominator.
+   * After the second mode, the fraction function will stop after any non-subscriptable key is pressed. 
+   * Also, as an edge case, if the user presses any non-superscriptable key during the first input mode (numerator), it cancels the fraction generation.
    
    More technically on how it generates the fraction glyph(s):
    * It turns any fraction that has a corresponding Unicode precomposed characters into one. These have a lookup table.
-   * There is a limited number of precomposed fractions. Unicode only has built-in single glyphs for common fractions, e.g., ½, ⅓, ⅔, ¼, ¾, ⅕–⅘, ⅙, ⅚, ⅛–⅞).
-   * Numbers like ¹²⁄₃₇ do not exist as single characters. If that precomposed character doesn't exist, the fraction will be done via the fraction slash method.
-   * Typing superscript numbers plus ⁄ (U+2044) plus subscript numbers automatically kerns them into a clean diagonal fraction in most fonts (e.g., ¹²⁄₃₇).
+   * There is a limited number of precomposed fractions. Unicode only has built-in single glyphs for common fractions, e.g., ½, ⅓, ⅔, ¼, ¾, ⅕–⅘, ⅙, ⅚, ⅛–⅞.
+   * Fractions like ¹²⁄₃₇ do not exist as single characters. If that precomposed character doesn't exist, the fraction will be done via the fraction slash method.
+   * Typing superscript plus ⁄ (U+2044) plus subscript automatically kerns them into a clean diagonal fraction in most fonts (e.g., ¹²⁄₃₇).

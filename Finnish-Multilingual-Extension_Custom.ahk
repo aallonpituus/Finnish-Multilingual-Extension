@@ -10,7 +10,7 @@ Persistent
 ;  that adds a lot of new glyphs and functions to create superscripts,
 ;  subscripts and fractions)
 ;
-;  Version: v1.0.0
+;  Version: v1.1.0
 ;
 ;  Programmed by aallonpituus in 2026.
 ;    
@@ -43,20 +43,35 @@ Persistent
 ;   math and currency symbols, etc.).
 ;
 ;  SUBSCRIPT / SUPERSCRIPT / FRACTION MODES:
-;   * AltGr+Shift+K   Subscript mode:   digits type as ₀₁₂₃…
-;   * AltGr+Shift+§   Superscript mode: digits type as ⁰¹²³…
-;     Both last until any non-digit key is pressed (that key then works
-;     normally). Pressing the same mode key again also ends the mode;
-;     pressing the other mode key switches directly to it.
+;   * AltGr+Shift+K   Subscript mode:   keys type as ₀₁₂₃ₐₑₓ₊₋…
+;   * AltGr+Shift+§   Superscript mode: keys type as ⁰¹²³ᵃᵇˣ⁺⁻…
+;     Both last until a key that has no sub-/superscript form is pressed
+;     (that key then works normally). Pressing the same mode key again also
+;     ends the mode; pressing the other mode key switches directly to it.
+;     What exists in Unicode (and so what is supported):
+;       - Superscript: 0-9 + - = ( ), a-z, A-Z except S X Y Z,
+;         plus β γ δ θ φ χ ð ə ŋ ʒ œ Æ
+;       - Subscript:   0-9 + - = ( ), a e h i j k l m n o p r s t u v x,
+;         plus ə β γ ρ φ χ
+;       Greek letters etc. typed through AltGr (e.g. AltGr+B = β) work too.
+;       Letters Unicode doesn't have (e.g. subscript b, or any uppercase
+;       subscript) simply end the mode and are typed as normal letters.
+;       The superscripts (q C F Q) exist only in Unicode 14+
+;       and some newer fonts have them. UseUnicode14Superscripts is set
+;       to true below to enable them since they are supported by most major
+;       web browsers.
 ;   * AltGr+Shift+<   Fraction mode:
-;       1. type the numerator (digits only, nothing is shown yet)
+;       1. type the numerator (anything with a superscript form; nothing
+;          is shown in the document yet)
 ;       2. press any variant of the < key (< > | or AltGr+Shift+<) once
-;       3. type the denominator; the first non-digit key ends the mode,
-;          the fraction is typed, and then that key works normally.
-;     Any non-digit key during step 1 cancels the fraction (nothing is typed).
+;       3. type the denominator (anything with a subscript form); the first
+;          other key ends the mode, the fraction is typed, and then that
+;          key works normally.
+;     Any key without a superscript form during step 1 cancels the fraction
+;     (nothing is typed).
 ;     Fractions that exist as one Unicode character (½ ⅓ ⅔ ¼ ¾ ⅕–⅘ ⅙ ⅚ ⅐ ⅛–⅞
 ;     ⅑ ⅒ ↉) are typed as that character, exactly as entered (2/4 is not
-;     reduced to ½). Everything else uses the fraction slash: ¹²⁄₃₇.
+;     reduced to ½). Everything else uses the fraction slash: ¹²⁄₃₇, ˣ⁄ₙ.
 ;   * A small tooltip shows the active mode; set ShowModeTooltip to false
 ;     below to turn it off.
 ; ============================================================================
@@ -70,8 +85,66 @@ Mode    := ""      ; active subscript / superscript / fraction mode (object) or 
 
 ShowModeTooltip := true   ; small tooltip near the mouse while a mode is active
 
-; Superscript digits 0-9:  ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹   (subscripts are U+2080 + digit)
-SupCodes := [0x2070, 0xB9, 0xB2, 0xB3, 0x2074, 0x2075, 0x2076, 0x2077, 0x2078, 0x2079]
+; Newer superscript letters (q C F Q) only exist in Unicode 14 (2021) and since
+; older fonts don't have them yet, so they can be turned off if necessary.
+UseUnicode14Superscripts := true
+
+; ----------------------------------------------------------------------------
+;  Superscript / subscript tables:  [typed character, Unicode code point]
+;  Only characters that exist in Unicode are listed.
+; ----------------------------------------------------------------------------
+SupTable := [
+    ; digits and symbols:  ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁼ ⁽ ⁾
+    ["0", 0x2070], ["1", 0xB9],   ["2", 0xB2],   ["3", 0xB3],   ["4", 0x2074],
+    ["5", 0x2075], ["6", 0x2076], ["7", 0x2077], ["8", 0x2078], ["9", 0x2079],
+    ["+", 0x207A], ["-", 0x207B], ["=", 0x207C], ["(", 0x207D], [")", 0x207E],
+    ; lowercase:  ᵃ ᵇ ᶜ ᵈ ᵉ ᶠ ᵍ ʰ ⁱ ʲ ᵏ ˡ ᵐ ⁿ ᵒ ᵖ ʳ ˢ ᵗ ᵘ ᵛ ʷ ˣ ʸ ᶻ   (no q)
+    ["a", 0x1D43], ["b", 0x1D47], ["c", 0x1D9C], ["d", 0x1D48], ["e", 0x1D49],
+    ["f", 0x1DA0], ["g", 0x1D4D], ["h", 0x2B0],  ["i", 0x2071], ["j", 0x2B2],
+    ["k", 0x1D4F], ["l", 0x2E1],  ["m", 0x1D50], ["n", 0x207F], ["o", 0x1D52],
+    ["p", 0x1D56], ["r", 0x2B3],  ["s", 0x2E2],  ["t", 0x1D57], ["u", 0x1D58],
+    ["v", 0x1D5B], ["w", 0x2B7],  ["x", 0x2E3],  ["y", 0x2B8],  ["z", 0x1DBB],
+    ; uppercase:  ᴬ ᴮ ᴰ ᴱ ᴳ ᴴ ᴵ ᴶ ᴷ ᴸ ᴹ ᴺ ᴼ ᴾ ᴿ ᵀ ᵁ ⱽ ᵂ   (no C F Q S X Y Z)
+    ["A", 0x1D2C], ["B", 0x1D2E], ["D", 0x1D30], ["E", 0x1D31], ["G", 0x1D33],
+    ["H", 0x1D34], ["I", 0x1D35], ["J", 0x1D36], ["K", 0x1D37], ["L", 0x1D38],
+    ["M", 0x1D39], ["N", 0x1D3A], ["O", 0x1D3C], ["P", 0x1D3E], ["R", 0x1D3F],
+    ["T", 0x1D40], ["U", 0x1D41], ["V", 0x2C7D], ["W", 0x1D42],
+    ; letters reachable with AltGr (Greek etc.):  ᵝ ᵞ ᵟ ᶿ ᵠ ᵡ ᶞ ᵊ ᵑ ᶾ ꟹ ᴭ
+    [Chr(0x3B2), 0x1D5D], [Chr(0x3B3), 0x1D5E], [Chr(0x3B4), 0x1D5F],  ; β γ δ
+    [Chr(0x3B8), 0x1DBF], [Chr(0x3C6), 0x1D60], [Chr(0x3C7), 0x1D61],  ; θ φ χ
+    [Chr(0xF0),  0x1D9E], [Chr(0x259), 0x1D4A], [Chr(0x14B), 0x1D51],  ; ð ə ŋ
+    [Chr(0x292), 0x1DBE], [Chr(0x153), 0xA7F9], [Chr(0xC6),  0x1D2D]   ; ʒ œ Æ
+]
+
+SubTable := [
+    ; digits and symbols:  ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ₊ ₋ ₌ ₍ ₎
+    ["0", 0x2080], ["1", 0x2081], ["2", 0x2082], ["3", 0x2083], ["4", 0x2084],
+    ["5", 0x2085], ["6", 0x2086], ["7", 0x2087], ["8", 0x2088], ["9", 0x2089],
+    ["+", 0x208A], ["-", 0x208B], ["=", 0x208C], ["(", 0x208D], [")", 0x208E],
+    ; lowercase:  ₐ ₑ ₕ ᵢ ⱼ ₖ ₗ ₘ ₙ ₒ ₚ ᵣ ₛ ₜ ᵤ ᵥ ₓ   (only these exist)
+    ["a", 0x2090], ["e", 0x2091], ["h", 0x2095], ["i", 0x1D62], ["j", 0x2C7C],
+    ["k", 0x2096], ["l", 0x2097], ["m", 0x2098], ["n", 0x2099], ["o", 0x2092],
+    ["p", 0x209A], ["r", 0x1D63], ["s", 0x209B], ["t", 0x209C], ["u", 0x1D64],
+    ["v", 0x1D65], ["x", 0x2093],
+    ; letters reachable with AltGr (Greek etc.):  ₔ ᵦ ᵧ ᵨ ᵩ ᵪ
+    [Chr(0x259), 0x2094], [Chr(0x3B2), 0x1D66], [Chr(0x3B3), 0x1D67],  ; ə β γ
+    [Chr(0x3C1), 0x1D68], [Chr(0x3C6), 0x1D69], [Chr(0x3C7), 0x1D6A]   ; ρ φ χ
+]
+
+SupMap := Map()
+SubMap := Map()
+SupMap.CaseSense := "On"
+SubMap.CaseSense := "On"
+for pair in SupTable
+    SupMap[pair[1]] := Chr(pair[2])
+for pair in SubTable
+    SubMap[pair[1]] := Chr(pair[2])
+if UseUnicode14Superscripts {
+    SupMap["q"] := Chr(0x107A5)   ; 𐞥
+    SupMap["C"] := Chr(0xA7F2)    ; ꟲ
+    SupMap["F"] := Chr(0xA7F3)    ; ꟳ
+    SupMap["Q"] := Chr(0xA7F4)    ; ꟴ
+}
 
 ; Fractions that exist as a single Unicode character (typed exactly as entered)
 FracMap := Map(
@@ -266,7 +339,9 @@ Hotkey("<^>!+SC056", FractionKey)             ; AltGr+Shift+<  fraction mode
 
 ; Output a character. If a dead key is waiting, combine with it first.
 Emit(ch, *) {
-    global Pending
+    global Pending, Mode
+    if IsObject(Mode) && ModeAccept(Mode, ch)
+        return                      ; e.g. AltGr+B = β typed inside a superscript mode
     EndMode()                       ; any other key press ends a script/fraction mode
     if IsObject(Pending) {
         p := Pending
@@ -430,32 +505,42 @@ ModeChar(id, ih, ch) {
     if !IsObject(Mode) || Mode.id != id
         return
     m := Mode
-    if (StrLen(ch) = 1 && InStr("0123456789", ch)) {
-        if (m.kind = "sub")
-            SendText(ToSub(ch))
-        else if (m.kind = "sup")
-            SendText(ToSup(ch))
-        else {
-            if (m.phase = 1)
-                m.num .= ch
-            else
-                m.den .= ch
-            ShowTip()
-        }
+    if ModeAccept(m, ch)
         return
-    }
     ; Any variant of the < key (< > |) moves from numerator to denominator
     if (m.kind = "frac" && m.phase = 1 && m.num != "" && StrLen(ch) = 1 && InStr("<>|", ch)) {
         m.phase := 2
         ShowTip()
         return
     }
-    ; Any other character ends the mode; the key itself still works normally.
+    ; Any character without a sub-/superscript form ends the mode; the key
+    ; itself still works normally.
     Mode := ""
     ih.Stop()
     HideTip()
     FinishFraction(m)
     SendText(ch)
+}
+
+; If `ch` has a form for the active mode, type it (sub/sup mode) or add it to
+; the numerator/denominator (fraction mode) and return true. Otherwise false.
+ModeAccept(m, ch) {
+    if (m.kind = "sup" || (m.kind = "frac" && m.phase = 1))
+        table := SupMap
+    else
+        table := SubMap
+    if !table.Has(ch)
+        return false
+    if (m.kind = "frac") {
+        if (m.phase = 1)
+            m.num .= ch
+        else
+            m.den .= ch
+        ShowTip()
+    } else {
+        SendText(table[ch])
+    }
+    return true
 }
 
 ; A non-text key (Enter, arrows, Esc, ...) ended the input.
@@ -487,17 +572,19 @@ FractionText(num, den) {
     return ToSup(num) . Chr(0x2044) . ToSub(den)
 }
 
-ToSub(digits) {
+; Convert already-validated text (every character is in the table) to
+; subscript / superscript.
+ToSub(text) {
     out := ""
-    for d in StrSplit(digits)
-        out .= Chr(0x2080 + Integer(d))
+    for c in StrSplit(text)
+        out .= SubMap[c]
     return out
 }
 
-ToSup(digits) {
+ToSup(text) {
     out := ""
-    for d in StrSplit(digits)
-        out .= Chr(SupCodes[Integer(d) + 1])
+    for c in StrSplit(text)
+        out .= SupMap[c]
     return out
 }
 
